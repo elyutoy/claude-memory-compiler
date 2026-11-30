@@ -154,8 +154,12 @@ for repo in "${REPOS[@]}"; do
       log "[$name] коммит: $msg"
       rm -f "$defer_file"
       if [ "$force_wip" = 1 ]; then
-        notify "💾 Авто-бэкап: в «$name» ${count} файлов лежали без коммита ${waited_h} ч — сохранил их WIP-коммитом.
-Работа не потеряется, но история не разложена по темам: закоммить их осмысленно, когда закончишь."
+        display_name="$name"
+        if [[ "$name" == "claude-memory-compiler" ]]; then
+          display_name="Скрипты резервного копирования"
+        fi
+        notify "💾 Авто-бэкап: в «$display_name» ${count} файлов лежали без коммита ${waited_h} ч — сохранил их WIP-коммитом.
+Для разбора этих изменений перешли сообщение в чат Codex."
       fi
     else
       log "[$name] ОШИБКА коммита"

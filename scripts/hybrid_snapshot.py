@@ -124,7 +124,8 @@ def capture(project, store):
                         f"Для режима журнала {name} нужен другой способ снимка")
                 db.execute("begin immediate")
             entries = clone_tree(src, staging)
-        entries.update(clone_tree(project / "archive", staging))
+        for name in ("archive", "Writing"):
+            entries.update(clone_tree(project / name, staging))
         size = sum(s for mode, s, _, _ in entries.values() if stat.S_ISREG(mode))
         require(shutil.disk_usage(store).free >= size + RESERVE,
                 "На Work мало места для нового снимка и резерва")
@@ -164,7 +165,7 @@ def capture(project, store):
             os.fsync(stream.fileno())
         meta = dict(timestamp=stamp, archive=archive.name, archive_bytes=archive.stat().st_size,
                     archive_sha256=checksum, uncompressed_bytes=size,
-                    includes=["database", "archive"], sqlite_quick_check=list(DB_NAMES))
+                    includes=["database", "archive", "Writing"], sqlite_quick_check=list(DB_NAMES))
         write_metadata(ready, meta)
         out = store / stamp
         require(not out.exists(), f"Снимок уже существует {out}")
